@@ -74,12 +74,18 @@ build:
   dockerfile: Dockerfile
 ```
 
+The bundled `db` service also originally specified `image: mysql` —
+**fixed to `image: mariadb:11`** (see the wrong-database-engine finding
+under Building and running below for why this matters, not just a naming
+preference).
+
 ## Building and running
 
-`docker-compose.yml` defines two services: `db` (a bundled MySQL container,
-with its own named volume) and `api` (this project, built from the local
-`Dockerfile`). Which one you need depends on whether you already have a
-database:
+`docker-compose.yml` defines two services: `db` (a bundled **MariaDB**
+container — not MySQL, see the note below on why that distinction
+matters here — with its own named volume) and `api` (this project, built
+from the local `Dockerfile`). Which one you need depends on whether you
+already have a database:
 
 **Using the bundled `db` service** (no existing database):
 ```bash
@@ -90,8 +96,25 @@ cp config.json.example config.json
 # matching whatever MYSQL_DATABASE/MYSQL_ROOT_PASSWORD you set in the
 # db service's environment block. Fill in Auth.RegisterClusters too.
 docker compose build
-docker compose up
+docker compose up -d
 ```
+A genuinely fresh `db` volume has no schema on it yet — `api` will fail
+with `The table 'Cluster' does not exist` until it's applied, same as any
+fresh MySQL/MariaDB deployment of this project (there's no Prisma
+`migrate dev` auto-apply for this backend, by design — see the main
+project docs). Apply it once via:
+```powershell
+# PowerShell — Get-Content instead of `<`, since PowerShell doesn't
+# support bash-style input redirection the same way
+Get-Content -Raw prisma\migrations\20241018184046_initial\migration.sql | docker compose exec -T db mariadb -uroot -p<your MYSQL_ROOT_PASSWORD> clouddb
+```
+```bash
+# bash/Linux
+docker compose exec -T db mariadb -uroot -p<your MYSQL_ROOT_PASSWORD> clouddb < prisma/migrations/20241018184046_initial/migration.sql
+```
+(`-T` disables pseudo-TTY allocation on `exec`, required for piping stdin
+correctly.) After this, `api` will connect and register its bootstrap
+cluster cleanly on its very next restart attempt.
 
 **Pointing at an existing external database instead** (skip the bundled
 `db` service entirely):
@@ -104,7 +127,21 @@ docker compose up api --no-deps
 ```
 `--no-deps` is required here — otherwise Compose still starts `db` anyway
 because `api` declares `depends_on: [db]`, even though nothing in this path
-actually uses it.
+actually uses it. An already-provisioned external database (with the
+schema already applied via the same `migration.sql`, per the main install
+docs) needs none of the bundled-`db` steps above.
+
+**Important: the bundled `db` service's image must be `mariadb`, not
+`mysql`.** This was originally `image: mysql` and produced a
+persistent, non-self-healing `DriverAdapterError: pool failed to retrieve
+a connection from pool` crash-loop — not a timing issue, a genuine engine
+mismatch, since this project's driver (`@prisma/adapter-mariadb`) targets
+real MariaDB, and an unpinned `mysql:latest` pull resolved to a MySQL
+version incompatible with it at the protocol level. **Fixed** to
+`image: mariadb:11` (pinned, not `latest`) — verified connecting cleanly
+on the very first boot attempt with no delay. If your local copy of this
+repo still has `image: mysql`, change it; the environment variables
+(`MYSQL_DATABASE`, `MYSQL_ROOT_PASSWORD`) work identically either way.
 
 Either way, a clean boot shows the same Nest startup sequence as any other
 deployment target — module initialization, route mapping, cluster
@@ -194,8 +231,7 @@ routed through the Windows-only `Update-SqliteSchema.ps1` script.
 
 ## Not yet covered here
 
-- Verification using the bundled `db` service specifically (today's tests
-  used an external database via `--no-deps`, for both MySQL and SQLite).
-- Re-verification of the MySQL path's `npm audit` findings against the new
-  `node:lts-slim` base image — checked against the original `node:lts-alpine`
-  build only; no change expected since it's the same `package.json`/lockfile.
+- The 4 already-triaged `npm audit` findings were checked against the
+  original `node:lts-alpine` build and not independently re-run after the
+  switch to `node:lts-slim` — low risk, since `npm audit` depends only on
+  `package.json`/`package-lock.json`, not the base OS image.
