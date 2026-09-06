@@ -5,9 +5,12 @@ under IISNode on Windows (production's own hosting choice). This page exists
 as a secondary, best-effort option for anyone who prefers containers.
 
 **Status: reviewed, corrected, and live-verified end-to-end (2026-09-06)** —
-`docker compose build` and `docker compose up` both run clean against a real
-external MySQL/MariaDB database, with a confirmed healthy Nest boot and a
-working `/health` response reachable from the host.
+both the MySQL/MariaDB and SQLite/libSQL paths run clean via
+`docker compose build`/`docker compose up`, with confirmed healthy Nest
+boots, working `/health` responses, and (for SQLite) a confirmed real
+write. The SQLite path required a base-image switch (`node:lts-alpine` →
+`node:lts-slim`) to work around an upstream libSQL/musl bug — see The
+build stage and SQLite below.
 
 ## Prerequisites
 
@@ -142,21 +145,33 @@ listening on — but the host-side port won't reach it.
 
 ## The build stage and SQLite
 
-The Docker build uses `node:lts-alpine`, which has **no PowerShell and no
-`scripts/` folder copied into the build context** — this is why
-`prisma:generate:sqlite` is a plain cross-platform command
-(`prisma generate --schema=prisma/schema.sqlite.prisma`) rather than routed
-through the Windows-only `Update-SqliteSchema.ps1` script. Confirmed
-working: both `prisma:generate:mysql` and `prisma:generate:sqlite` complete
-cleanly in this build stage.
+The Docker build uses `node:lts-slim` (Debian, glibc) — **switched from
+`node:lts-alpine` on 2026-09-06** after a confirmed, long-standing upstream
+bug in libSQL's musl-native binary made SQLite mode unusable under Alpine:
 
-The SQLite backend now runs on `@prisma/adapter-libsql` (`@libsql/client`),
-not `better-sqlite3` — libSQL's Node bindings are proper N-API (via
-`napi-rs`), which sidesteps the class of native-addon/musl-libc build
-friction that Alpine sometimes causes for older `node::ObjectWrap`-style
-addons. Not yet specifically exercised in this Alpine build stage (today's
-verification ran `UseMySQL: true` only) — flag it if a SQLite-in-Docker run
-surfaces anything.
+```
+Error: Error relocating /home/node/node_modules/@libsql/linux-x64-musl/index.node: fcntl64: symbol not found
+    code: 'ERR_DLOPEN_FAILED'
+```
+
+This is a known issue (`tursodatabase/libsql-js#91`, still open and
+recurring as recently as `prisma/prisma#29114`) — the musl-targeted native
+build itself references a glibc-only symbol that doesn't exist in musl
+libc. The usual Alpine fix for native-addon issues, `apk add --no-cache
+libc6-compat`, does **not** resolve this one, since libSQL is already
+correctly loading its musl-native build — the bug is inside that build,
+not a wrong-binary situation a compatibility shim could paper over.
+Switching to a glibc base makes libSQL load its `linux-x64-gnu` build
+instead, sidestepping the bug entirely. Verified working end-to-end: clean
+boot, schema auto-applied on a fresh file, a real `POST /auth/register`
+write succeeding, and the resulting `.db` file confirmed on the host
+through a bind mount.
+
+`node:lts-slim` still has **no PowerShell and no `scripts/` folder copied
+into the build context**, same as Alpine did — this is why
+`prisma:generate:sqlite` remains a plain cross-platform command
+(`prisma generate --schema=prisma/schema.sqlite.prisma`) rather than
+routed through the Windows-only `Update-SqliteSchema.ps1` script.
 
 ## What's different from other deployment targets
 
@@ -179,7 +194,8 @@ surfaces anything.
 
 ## Not yet covered here
 
-- Verification of the `UseMySQL: false` (SQLite/libSQL) path inside the
-  Alpine build stage.
-- Verification using the bundled `db` service specifically (today's test
-  used an external database via `--no-deps`).
+- Verification using the bundled `db` service specifically (today's tests
+  used an external database via `--no-deps`, for both MySQL and SQLite).
+- Re-verification of the MySQL path's `npm audit` findings against the new
+  `node:lts-slim` base image — checked against the original `node:lts-alpine`
+  build only; no change expected since it's the same `package.json`/lockfile.
