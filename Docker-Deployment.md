@@ -242,7 +242,15 @@ routed through the Windows-only `Update-SqliteSchema.ps1` script.
 
 ## Not yet covered here
 
+[#not-yet-covered-here](#not-yet-covered-here)
+
 - The 4 already-triaged `npm audit` findings were checked against the
-  original `node:lts-alpine` build and not independently re-run after the
-  switch to `node:lts-slim` — low risk, since `npm audit` depends only on
-  `package.json`/`package-lock.json`, not the base OS image.
+original `node:lts-alpine` build and not independently re-run after the
+switch to `node:lts-slim` — low risk, since `npm audit` depends only on
+`package.json`/`package-lock.json`, not the base OS image.
+
+**Update (2026-09-07):** the MySQL/MariaDB path has since been explicitly
+re-verified against the current `node:lts-slim` image — clean boot,
+correct MariaDB connection, cluster registration, and a healthy `/health`
+response. The base-image switch had no MySQL-side implications, as
+expected.
