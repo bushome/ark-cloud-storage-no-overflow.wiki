@@ -31,7 +31,7 @@ Download one file, run it, paste a few lines into your game settings.
 **Not for cluster/multi-server operators** — this target has no MySQL
 capability at all (it's genuinely SQLite-only, not MySQL-with-a-fallback).
 If you're running a server cluster, see the [Standalone Executable
-(Cluster Operator, MySQL) page](Standalone-Exe-Deployment-Cluster-Operator-MySQL)
+(Cluster Operator, MySQL) page](Standalone Exe Deployment Cluster Operator MySQL)
 instead.
 
 ## Platform requirements
