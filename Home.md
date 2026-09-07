@@ -17,3 +17,4 @@
 
 ## [Docker](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Docker-Deployment)
 
+## [MySQL Standalone EXE](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Standalone-Exe-Deployment-Cluster-Operator-MySQL)
