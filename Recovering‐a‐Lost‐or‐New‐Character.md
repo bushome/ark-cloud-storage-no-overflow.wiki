@@ -25,6 +25,15 @@ binaries build from identical source (the drivers used are pure Go with
 no `cgo` on either platform), so there's no behavior difference between
 them.
 
+**On Linux, mark the binary executable before running it the first
+time:**
+```bash
+chmod +x clouddb-remap-player
+```
+The binary ships zipped alongside the Windows exe, and zip archives
+don't reliably preserve the Unix executable bit on extraction. This is a
+one-time step, not a sign anything is wrong with the download.
+
 ## Why you'd need this
 
 `dedicatedStorage.ownerId` is keyed on the player's Unreal Engine
