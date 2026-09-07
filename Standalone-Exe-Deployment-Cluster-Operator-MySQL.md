@@ -1,5 +1,24 @@
-# Standalone Executable Deployment (Cluster Operator, MySQL)
-
+```
+ /$$      /$$            /$$$$$$   /$$$$$$  /$$                 
+| $$$    /$$$           /$$__  $$ /$$__  $$| $$                 
+| $$$$  /$$$$ /$$   /$$| $$  \__/| $$  \ $$| $$                 
+| $$ $$/$$ $$| $$  | $$|  $$$$$$ | $$  | $$| $$                 
+| $$  $$$| $$| $$  | $$ \____  $$| $$  | $$| $$                 
+| $$\  $ | $$| $$  | $$ /$$  \ $$| $$/$$ $$| $$                 
+| $$ \/  | $$|  $$$$$$$|  $$$$$$/|  $$$$$$/| $$$$$$$$           
+|__/     |__/ \____  $$ \______/  \____ $$$|________/           
+              /$$  | $$                \__/                     
+             |  $$$$$$/                                         
+              \______/                                          
+             /$$$$$$$$ /$$   /$$ /$$$$$$$$                      
+            | $$_____/| $$  / $$| $$_____/                      
+            | $$      |  $$/ $$/| $$                            
+            | $$$$$    \  $$$$/ | $$$$$                         
+            | $$__/     >$$  $$ | $$__/                         
+            | $$       /$$/\  $$| $$                            
+            | $$$$$$$$| $$  \ $$| $$$$$$$$                      
+            |________/|__/  |__/|________/   
+```
 This page covers the single-file Windows executable build for cluster
 operators — a packaged version of this API using Node's built-in Single
 Executable Applications (SEA) feature, aimed at operators who'd rather not
