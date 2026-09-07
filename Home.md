@@ -20,3 +20,5 @@
 ## [MySQL Standalone Cluster Operator EXE](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Standalone-Exe-Deployment-Cluster-Operator-MySQL)
 
 ## [SQLite Standalone Solo Player EXE](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Standalone-Exe-Deployment-Solo-Player-SQLite)
+
+### [Player Inventory Re-Linker Tool](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Recovering%E2%80%90a%E2%80%90Lost%E2%80%90or%E2%80%90New%E2%80%90Character)
