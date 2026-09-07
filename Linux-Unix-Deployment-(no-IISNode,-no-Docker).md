@@ -190,3 +190,14 @@ and would conflict rather than reinforce each other.
 - Distro-specific native-build-toolchain setup for the SQLite path — not
   yet written per-distro; general guidance above should suffice for most
   Debian/Ubuntu/RHEL-family systems with standard dev tools installed.
+
+## Recovering a lost or new character
+
+If a player loses their character and needs their old storage relinked
+to a new one, `clouddb-remap-player` handles this regardless of how
+you're running the API — it connects directly to your database, not to
+the API process. See the [Recovering a Lost or New Character
+page](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Recovering%E2%80%90a%E2%80%90Lost%E2%80%90or%E2%80%90New%E2%80%90Character) for full usage. It ships as
+both a Windows executable and a native Linux binary, so if your API runs
+on Linux/Unix or in a container, you can run the Linux binary directly on
+that same host.
