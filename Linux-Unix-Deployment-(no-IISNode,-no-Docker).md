@@ -1,20 +1,20 @@
 ```
-         _nnnn_
-        dGGGGMMb
-       @p~qp~~qMb
-       M|@||@) M|           /$$       /$$ 
-       @,----.JM|          | $$      |__/    
-      JS^\__/  qKL         | $$       /$$ /$$$$$$$  /$$   /$$ /$$   /$$
-     dZP        qKRb       | $$      | $$| $$__  $$| $$  | $$|  $$ /$$/
+         _nnnn_                                                                      _nnnn_
+        dGGGGMMb                                                                    dGGGGMMb
+       @p~qp~~qMb                                                                  @p~qp~~qMb
+       M|@||@) M|           /$$       /$$                                          M|@||@) M| 
+       @,----.JM|          | $$      |__/                                          @,----.JM|
+      JS^\__/  qKL         | $$       /$$ /$$$$$$$  /$$   /$$ /$$   /$$           JS^\__/  qKL 
+     dZP        qKRb       | $$      | $$| $$__  $$| $$  | $$|  $$ /$$/         dZP        qKRb  
     dZP          qKKb      | $$      | $$| $$  \ $$| $$  | $$ \  $$$$/         dZP          qKKb 
-   fZP            SMMb     | $$      | $$| $$  | $$| $$  | $$  >$$  $$
-   HZM            MMMM     | $$$$$$$$| $$| $$  | $$|  $$$$$$/ /$$/\  $$
-   FqM            MMMM     |________/|__/|__/  |__/ \______/ |__/  \__/
- __| ".        |\dS"qML
- |    `.       | `' \Zq
-_)      \.___.,|     .'
-\____   )MMMMMP|   .'
-     `-'       `--' 
+   fZP            SMMb     | $$      | $$| $$  | $$| $$  | $$  >$$  $$        fZP            SMMb 
+   HZM            MMMM     | $$$$$$$$| $$| $$  | $$|  $$$$$$/ /$$/\  $$       HZM            MMMM
+   FqM            MMMM     |________/|__/|__/  |__/ \______/ |__/  \__/       FqM            MMMM 
+ __| ".        |\dS"qML                                                       __| ".        |\dS"qML
+ |    `.       | `' \Zq                                                       |    `.       | `' \Zq
+_)      \.___.,|     .'                                                      _)      \.___.,|     .'
+\____   )MMMMMP|   .'                                                        \____   )MMMMMP|   .'
+     `-'       `--'                                                               `-'       `--' 
 ```
 This page covers running the compiled app directly under Node on Linux or
 another Unix-like system, using this project's own `watchdog.js` (or, if
