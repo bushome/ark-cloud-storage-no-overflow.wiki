@@ -73,7 +73,7 @@ servers (chat bots, etc.).
 **This distribution is built for MySQL/MariaDB (cluster) use only — it
 does not support SQLite.** If you're looking for a single-server,
 no-external-database setup, see the [Standalone Executable (Solo Player,
-SQLite) page](Standalone-Exe-Deployment-Solo-Player-SQLite) instead —
+SQLite) page](Standalone Exe Deployment Solo Player SQLite) instead —
 that's a separate distribution.
 
 Edit `config.json` alongside the exe:
@@ -245,7 +245,7 @@ it.
   exists in `config.json` only because it's required scaffolding the app
   validates on every boot — it's inert under this target. If you want
   SQLite, use the
-  [Go-Launcher target](Standalone-Exe-Deployment-Solo-Player-SQLite)
+  [Go-Launcher target](Standalone Exe Deployment Solo Player SQLite)
   instead.
 - **Duplication race condition** — see the batch-window note in Setup
   above for the full explanation. Short version: this is a known ARK
