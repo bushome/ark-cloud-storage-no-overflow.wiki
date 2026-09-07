@@ -15,12 +15,11 @@ this project's primary deployment path** — the primary path is plain
 under IISNode on Windows (production's own hosting choice). This page exists
 as a secondary, best-effort option for anyone who prefers containers.
 
-**Status: reviewed, corrected, and live-verified end-to-end (2026-09-06)** —
-both the MySQL/MariaDB and SQLite/libSQL paths run clean via
-`docker compose build`/`docker compose up`, with confirmed healthy Nest
+**Status: reviewed, corrected, and live-verified end-to-end (2026-09-06,
+MySQL re-confirmed against the current base image 2026-09-07)** — both
+the MySQL/MariaDB and SQLite/libSQL paths run clean via `docker compose build`/`docker compose up`, with confirmed healthy Nest
 boots, working `/health` responses, and (for SQLite) a confirmed real
-write. The SQLite path required a base-image switch (`node:lts-alpine` →
-`node:lts-slim`) to work around an upstream libSQL/musl bug — see The
+write. The SQLite path required a base-image switch (`node:lts-alpine` → `node:lts-slim`) to work around an upstream libSQL/musl bug — see The
 build stage and SQLite below.
 
 ## Prerequisites
@@ -241,8 +240,6 @@ routed through the Windows-only `Update-SqliteSchema.ps1` script.
   Docker-specific.
 
 ## Not yet covered here
-
-[#not-yet-covered-here](#not-yet-covered-here)
 
 - The 4 already-triaged `npm audit` findings were checked against the
 original `node:lts-alpine` build and not independently re-run after the
