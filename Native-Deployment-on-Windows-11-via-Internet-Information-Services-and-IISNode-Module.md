@@ -127,3 +127,14 @@ Copy these in deliberately, file by file or folder by folder — **do not** copy
 It should go without saying that if you had the application running, close it before copying new files into the folder.
 
 Open an administrative command prompt and run `iisreset /restart` to restart the IIS service, then relaunch the app via your bat file or watchdog as before.
+
+## Recovering a lost or new character
+
+If a player loses their character and needs their old storage relinked
+to a new one, `clouddb-remap-player` handles this regardless of how
+you're running the API — it connects directly to your database, not to
+the API process. See the [Recovering a Lost or New Character
+page](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Recovering%E2%80%90a%E2%80%90Lost%E2%80%90or%E2%80%90New%E2%80%90Character) for full usage. It ships as
+both a Windows executable and a native Linux binary, so if your API runs
+on Linux/Unix or in a container, you can run the Linux binary directly on
+that same host.
