@@ -251,3 +251,14 @@ re-verified against the current `node:lts-slim` image — clean boot,
 correct MariaDB connection, cluster registration, and a healthy `/health`
 response. The base-image switch had no MySQL-side implications, as
 expected.
+
+## Recovering a lost or new character
+
+If a player loses their character and needs their old storage relinked
+to a new one, `clouddb-remap-player` handles this regardless of how
+you're running the API — it connects directly to your database, not to
+the API process. See the [Recovering a Lost or New Character
+page](Recovering-a-Lost-or-New-Character) for full usage. It ships as
+both a Windows executable and a native Linux binary, so if your API runs
+on Linux/Unix or in a container, you can run the Linux binary directly on
+that same host.
