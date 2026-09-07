@@ -1,3 +1,14 @@
+```
+               /$$$$$$$                      /$$                          
+    (_)       | $$__  $$                    | $$    
+  <--|-->     | $$  \ $$  /$$$$$$   /$$$$$$$| $$   /$$  /$$$$$$   /$$$$$$ 
+ _   |   _    | $$  | $$ /$$__  $$ /$$_____/| $$  /$$/ /$$__  $$ /$$__  $$
+`\__/ \__/`   | $$  | $$| $$  \ $$| $$      | $$$$$$/ | $$$$$$$$| $$  \__/
+  `-. .-'     | $$  | $$| $$  | $$| $$      | $$_  $$ | $$_____/| $$    
+     '        | $$$$$$$/|  $$$$$$/|  $$$$$$$| $$ \  $$|  $$$$$$$| $$                                 
+              |_______/  \______/  \_______/|__/  \__/ \_______/|__/                   
+```
+
 This page covers running the app via Docker/Docker Compose. Docker is **not
 this project's primary deployment path** — the primary path is plain
 `node dist/main.js`, which runs identically under `pm2` on Linux/Unix or
