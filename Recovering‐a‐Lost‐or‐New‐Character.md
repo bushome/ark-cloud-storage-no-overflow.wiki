@@ -10,9 +10,6 @@
 |__/  |__/ \_______/        |________/|__/|__/  |__/|__/  \__/ \_______/|__/      
 
 ```
-
-# Recovering a Lost or New Character (clouddb-remap-player)
-
 `clouddb-remap-player.exe` is a standalone recovery tool, separate from
 the main API process. It connects directly to your database — SQLite or
 MySQL/MariaDB — so **it works no matter how you're running the API
