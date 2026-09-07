@@ -1,3 +1,21 @@
+```
+         _nnnn_
+        dGGGGMMb
+       @p~qp~~qMb
+       M|@||@) M|           /$$       /$$ 
+       @,----.JM|          | $$      |__/    
+      JS^\__/  qKL         | $$       /$$ /$$$$$$$  /$$   /$$ /$$   /$$
+     dZP        qKRb       | $$      | $$| $$__  $$| $$  | $$|  $$ /$$/
+    dZP          qKKb      | $$      | $$| $$  \ $$| $$  | $$ \  $$$$/ 
+   fZP            SMMb     | $$      | $$| $$  | $$| $$  | $$  >$$  $$
+   HZM            MMMM     | $$$$$$$$| $$| $$  | $$|  $$$$$$/ /$$/\  $$
+   FqM            MMMM     |________/|__/|__/  |__/ \______/ |__/  \__/
+ __| ".        |\dS"qML
+ |    `.       | `' \Zq
+_)      \.___.,|     .'
+\____   )MMMMMP|   .'
+     `-'       `--' 
+```
 This page covers running the compiled app directly under Node on Linux or
 another Unix-like system, using this project's own `watchdog.js` (or, if
 preferred, pm2) instead of IISNode. This is a different path from the
