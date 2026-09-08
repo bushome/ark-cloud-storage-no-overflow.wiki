@@ -27,8 +27,8 @@ needing to leave a window open.
 Backups are saved as compressed .zip files in an "archives" folder next to the script. It automatically keeps the last 10 per
 watched item and deletes older ones on its own, the same way the sqlite application works for cloud storage.
 
-    NOTE: If it can't find your ARK install automatically, it will ask you to type the folder path yourself once. Whether found
-    automatically or typed in, this only needs to happen once — it's remembered in a config file next to the script for every
-    run after that.
+NOTE: If it can't find your ARK install automatically, it will ask you to type the folder path yourself once. Whether found
+automatically or typed in, this only needs to happen once — it's remembered in a config file next to the script for every
+run after that.
 
 You can find this tool in a zip listing among the releases on the main repo page.
