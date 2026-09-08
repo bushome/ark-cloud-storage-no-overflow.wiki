@@ -104,9 +104,19 @@ your-app-directory/
 └── package-lock.json
 
 
-`node_modules/` also needs to exist here — run `npm install --production`
-if you copied `Deployables/NodeJS/` rather than building from source
-(it doesn't ship `node_modules/`, matching every other deployment target).
+    `node_modules/` also needs to exist here — run `npm install
+    --production` if you copied `Deployables/NodeJS/` rather than
+    building from source (it doesn't ship `node_modules/`, matching
+    every other deployment target). **This must be run on the actual
+    Linux machine that will run the app — never copy a `node_modules`
+    folder built on a different OS.** This project's SQLite backend
+    (`@libsql/client`) resolves a different native binary per platform
+    (`@libsql/linux-x64-gnu`/`-musl` on Linux, `@libsql/win32-x64-msvc`
+    on Windows), and `npm install` only fetches the one matching
+    whichever OS you actually run it on. A `node_modules` copied from a
+    Windows machine will be missing the Linux binary entirely — MySQL/
+    MariaDB mode is unaffected (that driver is pure JS), but SQLite mode
+    (`UseMySQL: false`) will fail to load.
 
 No `web.config` — that file is IIS-specific and has no effect (and isn't
 needed) outside a Windows/IIS environment.
