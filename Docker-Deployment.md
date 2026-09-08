@@ -116,12 +116,19 @@ project docs). Apply it once via:
 ```powershell
 # PowerShell — Get-Content instead of `<`, since PowerShell doesn't
 # support bash-style input redirection the same way
-Get-Content -Raw prisma\migrations\20241018184046_initial\migration.sql | docker compose exec -T db mariadb -uroot -p<your MYSQL_ROOT_PASSWORD> clouddb
+  Get-Content -Raw prisma\migrations\20241018184046_initial\migration.sql | docker compose exec -T db mariadb -uroot -pYOUR_MYSQL_ROOT_PASSWORD clouddb
 ```
 ```bash
 # bash/Linux
-docker compose exec -T db mariadb -uroot -p<your MYSQL_ROOT_PASSWORD> clouddb < prisma/migrations/20241018184046_initial/migration.sql
+docker compose exec -T db mariadb -uroot -pYOUR_MYSQL_ROOT_PASSWORD clouddb < prisma/migrations/20241018184046_initial/migration.sql
 ```
+    NOTE: mariadb's -p flag requires the password glued directly to it
+    with no space (-pActualPassword). A placeholder written with a space
+    (-p<your password>) gets split into separate arguments by the shell
+    and silently fails — you'll get mariadb's own help/usage text dumped
+    to the console instead of any error pointing at the real problem.
+    Confirmed via direct testing, not theoretical.
+
 (`-T` disables pseudo-TTY allocation on `exec`, required for piping stdin
 correctly.) After this, `api` will connect and register its bootstrap
 cluster cleanly on its very next restart attempt.
@@ -164,6 +171,56 @@ docker compose up -d
 docker compose logs -f     # tail logs
 docker compose down        # stop and remove the container(s)
 ```
+## Self-sufficient package (no git clone required)
+
+[#self-sufficient-package](#self-sufficient-package)
+
+A pre-packaged `Cloud-Storage-Docker` zip is available under this repo's
+Releases, for anyone who wants to run this via Docker without cloning the
+repo at all. It contains its own `Dockerfile` and `docker-compose.yml` —
+genuinely different files from this repo's own root copies, not just a
+renamed duplicate.
+
+**How it differs**: the packaged `Dockerfile` clones this repo's `main`
+branch directly inside the build (a dedicated `source` stage using
+`alpine/git`), rather than expecting the actual source to already be
+present in the local build context the way the repo's own root
+`Dockerfile` does. This means the zip's two files are all you need —
+`docker compose build` pulls everything else it needs from GitHub during
+the build itself.
+
+**Deliberately tracks `main`, not a pinned release** — every build of
+this package gets whatever the latest fixes on `main` are, at the cost
+of the image not being perfectly reproducible against a specific
+packaged zip's date. Given Docker is this project's secondary path
+already, that tradeoff was chosen over the extra maintenance of pinning
+and bumping a version reference before every release.
+
+**Usage is otherwise identical** to the git-clone path above — same
+`config.json` (an example is included in the zip), same bundled-`db`
+service or external-database choice, same migration step for a fresh
+database. The only thing that's different is skipping the `git clone`
+step entirely.
+
+**Two things worth knowing if you're troubleshooting**:
+- This package also bundles `clouddb-remap-player` (Windows and Linux
+  binaries) — see the [Recovering a Lost or New Character
+  page](Recovering-a-Lost-or-New-Character). These are unrelated to the
+  Docker build itself and excluded from the build context via
+  `.dockerignore`.
+- If you're developing against a local checkout of this repo, use the
+  git-clone path and the repo's own root `Dockerfile`, not this package
+  — the packaged version always pulls from GitHub and will not reflect
+  any local, uncommitted changes.
+
+**Verified end-to-end (2026-09-07)**: full bundled-`db`-service path
+tested from a genuinely fresh clone-inside-build (not an existing local
+checkout) — clean build with the `source` stage's clone step confirmed
+actually running, the `EISDIR` config-mount gotcha and the fresh-database
+migration step both hit and resolved exactly as documented above, and a
+stable `Up (healthy)` container with a working `/health` endpoint
+(`{"status":"ok","db":"ok",...}`) confirming a real database round-trip,
+not just a process staying alive.
 
 ## Configuration
 
@@ -189,6 +246,9 @@ instance already running on 3000 on the same host), update the compose
 file's mapping to match, e.g. `127.0.0.1:3005:3005`. A mismatch here won't
 cause a boot error — the app starts fine and logs the port it's actually
 listening on — but the host-side port won't reach it.
+
+NOTE: The packaged zip's config.json.example defaults to the bundled-db-service
+values already: MySQL.Host: "db", Database: "clouddb", User: "root" —
 
 ## The build stage and SQLite
 
