@@ -39,7 +39,7 @@ Nothing in the compiled app is inherently Windows-only:
   runs as TS/WASM, not a per-platform native binary — this was the whole
   point of the driver-adapter migration (see Non-Obvious Architectural
   Decisions), and it already gets exercised on Linux today via the Docker
-  build's `node:lts-alpine` stage.
+  build's `node:lts-slim` stage.
 - **Path resolution is anchored to `require.main.filename`, not any
   Windows-specific mechanism.** `getAppRootDir()`'s `dirname(dirname(...))`
   logic (see Config.json Path Resolution section) is plain Node `path`
@@ -52,26 +52,38 @@ Nothing in the compiled app is inherently Windows-only:
   Node built-ins (`child_process`, `http`, `path`, `fs`), so it runs
   identically on Linux without modification.
 
-## One caveat: SQLite's native addon
+## One caveat: SQLite's platform-specific binary
 
-If running with `UseMySQL: false` (SQLite), `@prisma/adapter-better-sqlite3`
-depends on `better-sqlite3`, a native addon — this needs to compile
-successfully for the target Linux distro/architecture at `npm install`
-time. This is different from the SEA-packaging blocker mentioned elsewhere
-(SEA's built-ins-only `require()` can't load *any* native addon, packaged
-or not) — running directly under `node` on Linux doesn't have that
-restriction, but does need a working native build toolchain
-(`build-essential`/`gcc`/`python3` or equivalent) available during
-`npm install`, the same as any other Node project using native addons.
-MySQL/MariaDB via `@prisma/adapter-mariadb` has no such requirement — pure
-WASM, no compile step.
+If running with `UseMySQL: false` (SQLite), the driver is
+`@prisma/adapter-libsql`, backed by `@libsql/client`. Unlike a
+traditional native addon, this needs **no build toolchain and no compile
+step at all** — its N-API bindings ship as prebuilt binaries per
+platform, resolved automatically through `npm install`'s
+`optionalDependencies` mechanism.
+
+The one thing this does mean: `npm install` only fetches the binary
+matching whichever OS you actually run it on
+(`@libsql/linux-x64-gnu`/`-musl` on Linux, `@libsql/win32-x64-msvc` on
+Windows). **`npm install` must be run on the actual machine that will
+run the app** — a `node_modules` folder copied from a different OS will
+be missing the binary this OS needs, and SQLite mode will fail to load
+(MySQL/MariaDB via `@prisma/adapter-mariadb` is unaffected either way —
+that driver is pure JS with no platform-specific binary at all).
+
+(If you're familiar with an earlier version of this project: SQLite
+previously ran on `@prisma/adapter-better-sqlite3`, a genuine native
+addon that did need a build toolchain. That was fully replaced after a
+severe native-addon crash under current Node versions — see the main
+project docs' SqliteResilienceService section for the full story.
+`better-sqlite3` is no longer a dependency anywhere in this project.)
 
 ## Prerequisites
 
 - Node.js — match the version used elsewhere in this project's actual
   deployments (24.x); confirm via `node --version`.
-- A build toolchain if using SQLite (see caveat above); not needed for
-  MySQL/MariaDB.
+- No build toolchain needed for either backend — see the SQLite caveat
+  above for why this isn't the compile-step requirement it might look
+  like at first glance.
 
 ## Getting a build
 
@@ -103,20 +115,12 @@ your-app-directory/
 ├── package.json
 └── package-lock.json
 
-
-    `node_modules/` also needs to exist here — run `npm install
-    --production` if you copied `Deployables/NodeJS/` rather than
-    building from source (it doesn't ship `node_modules/`, matching
-    every other deployment target). **This must be run on the actual
-    Linux machine that will run the app — never copy a `node_modules`
-    folder built on a different OS.** This project's SQLite backend
-    (`@libsql/client`) resolves a different native binary per platform
-    (`@libsql/linux-x64-gnu`/`-musl` on Linux, `@libsql/win32-x64-msvc`
-    on Windows), and `npm install` only fetches the one matching
-    whichever OS you actually run it on. A `node_modules` copied from a
-    Windows machine will be missing the Linux binary entirely — MySQL/
-    MariaDB mode is unaffected (that driver is pure JS), but SQLite mode
-    (`UseMySQL: false`) will fail to load.
+`node_modules/` also needs to exist here — run `npm install
+--production` if you copied `Deployables/NodeJS/` rather than building
+from source (it doesn't ship `node_modules/`, matching every other
+deployment target). **Run this on the actual Linux machine that will run
+the app, not copied from elsewhere** — see the SQLite caveat above for
+why this matters.
 
 No `web.config` — that file is IIS-specific and has no effect (and isn't
 needed) outside a Windows/IIS environment.
@@ -215,9 +219,6 @@ and would conflict rather than reinforce each other.
 
 - A systemd unit file example for running `watchdog.js` directly (so it
   survives reboots without needing pm2 layered on top) — not yet written.
-- Distro-specific native-build-toolchain setup for the SQLite path — not
-  yet written per-distro; general guidance above should suffice for most
-  Debian/Ubuntu/RHEL-family systems with standard dev tools installed.
 
 ## Recovering a lost or new character
 
