@@ -179,13 +179,20 @@ Edit `config.json` alongside the exe:
    running elsewhere. The port must match `Server.Port` above (`3005` by
    default).
 
-10. **Edit `watchdog-config.json`'s `appDir` field** to the exact folder
-    path where you placed this application (matching whatever you chose
-    in Installation above) — it ships pointing at a placeholder path and
-    will not find `cloudstorageapi.exe` otherwise. For example, if you
-    placed this folder at C:\Cloud-Storage-MySQL-MariaDB, set:
+10. **Check `watchdog-config.json`'s `appDir` field matches wherever you
+    actually placed this folder.** It ships set to:
     ```json
     "appDir": "C:\\Cloud-Storage-MySQL-MariaDB"
+    ```
+    which matches the folder name as it comes inside the zip — so if you
+    extract it directly to `C:\` and don't rename the folder, this
+    already matches and needs no changes. **But if you place it
+    anywhere else, or rename the folder** (per the Installation section
+    above, which deliberately doesn't require any specific location),
+    you need to update this to match exactly where it actually lives.
+    For example, if you placed it at `D:\CloudStorage` instead:
+    ```json
+    "appDir": "D:\\CloudStorage"
     ```
     Note the doubled backslashes — this is a JSON file, and a single
     backslash would be interpreted as an escape character. Get this
@@ -277,7 +284,7 @@ it.
 
 ## Building it yourself
 
-Full build/compile instructions (esbuild bundling, SEA config, `postject`
-injection) are documented separately for anyone building from source
-rather than using a released binary. See the repo's build instructions
-document for the exact command sequence.
+Build-from-source instructions for this packaging (esbuild bundling, SEA
+config, `postject` injection) aren't publicly available at this time.
+Pre-built releases under this repo's Releases are the current supported
+way to get this exe. This may change in the future.
