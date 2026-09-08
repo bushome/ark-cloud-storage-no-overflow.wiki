@@ -248,7 +248,7 @@ cause a boot error — the app starts fine and logs the port it's actually
 listening on — but the host-side port won't reach it.
 
 NOTE: The packaged zip's config.json.example defaults to the bundled-db-service
-values already: MySQL.Host: "db", Database: "clouddb", User: "root" —
+values already: MySQL.Host: "db", Database: "clouddb", User: "root" — matching this page's own walkthrough exactly, so no manual translation needed for that path specifically. It also includes a real, usable SQLite block (not just required-but-inert scaffolding), since this Docker package supports both backends, unlike the MySQL-only SEA exe.
 
 ## The build stage and SQLite
 
