@@ -50,6 +50,10 @@ page](Standalone-Exe-Deployment-Solo-Player-SQLite) instead.
   it crashes, with exponential backoff
 - A `config.json` you edit yourself with your MySQL connection details and
   bootstrap cluster credentials
+- `clouddb-remap-player.exe` — a separate, standalone tool for relinking
+  a player's stored resources to a new PlayerId after a lost/replaced
+  character; see [Recovering a Lost or New
+  Character](Recovering-a-Lost-or-New-Character) for full usage
 
 ## Prerequisites
 
@@ -174,6 +178,23 @@ Edit `config.json` alongside the exe:
    Use `127.0.0.1` for localhost, or the hosting machine's IP if it's
    running elsewhere. The port must match `Server.Port` above (`3005` by
    default).
+
+10. **Edit `watchdog-config.json`'s `appDir` field** to the exact folder
+    path where you placed this application (matching whatever you chose
+    in Installation above) — it ships pointing at a placeholder path and
+    will not find `cloudstorageapi.exe` otherwise. For example, if you
+    placed this folder at C:\Cloud-Storage-MySQL-MariaDB, set:
+    ```json
+    "appDir": "C:\\Cloud-Storage-MySQL-MariaDB"
+    ```
+    Note the doubled backslashes — this is a JSON file, and a single
+    backslash would be interpreted as an escape character. Get this
+    wrong and `watchdog.exe` will crash-loop with an `ENOENT` error
+    trying to launch an exe that isn't where it expects — a real,
+    previously-documented failure mode for this project (see the main
+    project docs' esbuild SEA Bundling Target section for the original
+    instance of this exact bug).
+
 
 ## Running
 
