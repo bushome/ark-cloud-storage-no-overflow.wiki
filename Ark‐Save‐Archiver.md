@@ -31,4 +31,4 @@ NOTE: If it can't find your ARK install automatically, it will ask you to type t
 automatically or typed in, this only needs to happen once — it's remembered in a config file next to the script for every
 run after that.
 
-You can find this tool in a zip listing among the releases on the main repo page.
+You can find this tool in a zip listing among the releases on the main repo page. https://github.com/bushome/ark-cloud-storage-no-overflow/releases
