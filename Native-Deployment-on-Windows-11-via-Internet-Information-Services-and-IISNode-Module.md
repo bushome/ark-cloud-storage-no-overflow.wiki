@@ -8,45 +8,54 @@
                     /$$$$$$ /$$$$$$|  $$$$$$/| $$ \  $$|  $$$$$$/|  $$$$$$$|  $$$$$$$
                    |______/|______/ \______/ |__/  \__/ \______/  \_______/ \_______/
 ```
+# Native Deployment on Windows 11 via Internet Information Services and IISNode Module
+
+## Prerequisites
+
+Node.js — match the version used elsewhere in this project's actual deployments (24.x); confirm via `node --version`.
+
 ## Setup of Internet Information Services
 
-If you are running a private cluster and have Internet Information Services already installed on your private host, you can run the Node.js app under that framework.
+If you are running a private cluster and have information internet services already installed on your private host then you can run the Node.JS app under that framework.
 
-- Install IIS Service under the add/remove Windows components
-- Install the iisnode module for IIS -> https://github.com/Azure/iisnode, once installed, open the IIS Services manager and look under modules. You should see iisnode there. Close the IIS Manager....just a validation check to make sure the thing installed.
-- Install URL Rewrite <https://www.iis.net/downloads/microsoft/url-rewrite>, Open IIS Manager, Select the server node (top of the tree), Double-click Feature Delegation, Set Handler Mappings to Read/Write, Close IIS Manager, Open an administrative powershell window and punch in, `Enable-WindowsOptionalFeature -Online -NoRestart -FeatureName IIS-Websockets`. Re-open the IIS Manager -> Modules -> and check to make sure the websockets module installed. That's it, close IIS manager.
+- Install IIS Service under the add/remove windows components
+- Install the iisnode module for IIS -> <https://github.com/Azure/iisnode>, once installed, open the IIS Services manager and look under modules. You should see the iisnode there. Close the IIS Manager....just a validation check to make sure the thing installed.
+- Install URL Rewrite <https://www.iis.net/downloads/microsoft/url-rewrite>, Open IIS Manager, Select the server node (top of the tree), Double-click Feature Delegation, Set Handler Mappings to Read/Write, Close IIS Manager, Open an administrativ powershell window and punch in, Enable-WindowsOptionalFeature -Online -NoRestart -FeatureName IIS-Websockets. Re-open the IIS Manager -> Modules -> and check to make sure the websockets module installed. That's it, close IIS manager.
 
-Now navigate to `C:\Program Files\iisnode\www\` and make a folder called `clouddb` there. This is where the Node.js application will be executed from.
+Now navigate to C:\Program Files\iisnode\www\ and make a folder called clouddb there. This is where the node.js application will be executed from later.
 
 ## Setup of MariaDB SQL Engine
 
-Install and setup MariaDB SQL Engine -> https://mariadb.org/download/. If you need a video reference for setting up MariaDB -> https://www.youtube.com/watch?v=dHhoCvDVQP0
+Install and setup MariaDB SQL Engine -> <https://mariadb.org/download/?t=mariadb&p=mariadb&r=12.3.3&os=windows&cpu=x86_64&pkg=msi&mirror=globotech>. If you need a video reference for setting up MariaDB-> <https://www.youtube.com/watch?v=dHhoCvDVQP0>
 
-Once installed, open the HeidiSQL client, connect to your local instance using the root password you made during setup, create a `utf8mb4_general_ci` database and name it `clouddb`.
+Once installed open the HeidiSQL client, connect to your local instance using the root password you made during setup, create a utf8mb4_general_ci database and name it clouddb.
 
-You will want to grab the `migration.sql` file from the repository under `prisma\migrations\20241018184046_initial\migration.sql`. When you double click it, it will open up the query in Heidi. Before you go about executing it, **you need to have the clouddb database selected before executing the query**, otherwise it will stick the tables under the wrong database. Once the tables are created you can close Heidi.
+You will want to grab the migration.sql file from the repository under prisma\migrations\20241018184046_initial\migration.sql. When you double click it, it will open up the query in Heidi. Before you go about executing it, YOU NEED TO HAVE THE CLOUDDB DATABASE SELECTED BEFORE EXECUTING THE QUERY otherwise it will stick it under the wrong database you intend on using. Now that the table is created to store the information from the dedi storages you can close Heidi.
 
-## Deploying the Node.js Application — Quick Path (Deployables/NodeJS)
+**Note:** this manual migration.sql step is only needed for MySQL/MariaDB. If you'd rather run this project on SQLite instead (no external database server at all), skip this section entirely — see the config.json section below for the `UseMySQL: false` path.
 
-The fastest way to get running: the repository ships a precompiled, ready-to-run copy of the app at `Deployables/NodeJS/` in the repo. This skips the build step entirely.
+## Deploying the Node.JS Application
 
-1. Clone or download the repository.
-2. Copy the entire contents of `Deployables/NodeJS/` to `C:\Program Files\iisnode\www\clouddb`. You should end up with `dist\`, `generated\`, `watchdog\`, `config.json`, `package.json`, `package-lock.json`, and `web.config` sitting directly in `clouddb`.
-3. Open an administrative command prompt in `C:\Program Files\iisnode\www\clouddb` and run:
-   ```
-   npm install
-   ```
-   This pulls in the runtime dependencies (Node.js itself must already be installed — see the recompile section below if you need it).
-4. Edit `config.json` (see the **Configuration** section below) with your MariaDB credentials and cluster ID/secret.
-5. Set up the launch bat file and watchdog as described under **Running the Application** below.
+You will find a "dist" folder located in the repository source files (or under `Deployables/NodeJS/`, which ships pre-built so you can skip the recompile section below entirely). That is a pre-compiled Node.js application that can be dropped in and ran, but you will need `config.json` — this project does **not** use a `.env` file — and the `web.config` file from the repository, and the `generated/` and `watchdog/` folders alongside `dist/`.
 
-If you'd rather build from source instead of using the precompiled `Deployables/NodeJS/` folder, skip to **Should you ever need to recompile the app**.
+Copy `dist/`, `generated/`, `watchdog/`, `web.config`, `package.json`, and `package-lock.json` to `C:\Program Files\iisnode\www\clouddb`. Your final layout should look like:
 
-## Configuration
+```
+clouddb/
+├── dist/
+├── generated/
+├── watchdog/
+├── config.json
+├── package.json
+├── package-lock.json
+└── web.config
+```
 
-**This project does not use a `.env` file.** All configuration lives in a single `config.json` file, which must sit in the root of the deployed app — directly inside `clouddb`, alongside `dist\`, `generated\`, and `watchdog\`. It does **not** go inside the `dist` folder; if it's placed there, it will be silently deleted the next time the app is rebuilt, since rebuilding wipes `dist\` first.
+`node_modules/` also needs to exist here — run `npm install --production` from inside `clouddb` if you copied a pre-built `Deployables/NodeJS/` folder rather than building from source (it doesn't ship `node_modules/`).
 
-A minimal `config.json` for a MariaDB-backed cluster deployment looks like this:
+Create `config.json` at the root of `clouddb` (as a sibling to `dist/`, not inside it) with your database credentials:
+
+*config.json*
 
 ```json
 {
@@ -54,44 +63,24 @@ A minimal `config.json` for a MariaDB-backed cluster deployment looks like this:
   "MySQL": {
     "Host": "localhost",
     "Port": 3306,
+    "User": "your-db-user",
+    "Password": "your-db-password",
     "Database": "clouddb",
-    "User": "yoursqlusername",
-    "Password": "yoursqlpassword",
     "ConnectionLimit": 50
   },
   "Auth": {
     "RegisterClusters": [
-      { "ClusterId": "yourclusterid", "Secret": "yoursecret" }
+      { "ClusterId": "your-cluster-id", "Secret": "your-cluster-secret" }
     ]
-  },
-  "Server": {
-    "Port": 3000
   }
 }
 ```
 
-Notes:
-- `MySQL.ConnectionLimit` must be set explicitly — it does **not** fall back to a sensible default if omitted.
-- `Auth.RegisterClusters` takes an array, so multiple cluster ID/secret pairs can be bootstrapped at once if you're running more than one cluster through the same API instance.
-- Every field has a built-in default if you leave it out entirely — an empty or missing `config.json` boots with SQLite in a zero-config solo-player mode. For a real cluster deployment, at minimum set `UseMySQL`, `MySQL.*`, and `Auth.RegisterClusters` as shown above.
-- Fields not shown here (`Inventory.BatchWindowMs`, `AuditLog.RetentionDays`, `AuditLog.DiscordWebhook`, `Logging.Verbose`) all have working defaults and only need setting if you want to change them from default behavior.
+`MySQL.User`/`Password`/`Database` are required if `UseMySQL: true` — there's no safe default, and the app will fail validation loudly on boot if any are missing. `Auth.RegisterClusters` is optional; leave it out entirely and register a cluster after first boot instead via `POST /auth/register`. `Server.Port`, `Inventory.BatchWindowMs`, `AuditLog.RetentionDays`, and `AuditLog.DiscordWebhook` are all optional too and fall back to sensible defaults.
 
-## Running the Application
+To actually run the app with crash recovery, use the included watchdog rather than launching `node main.js` directly — a plain launch has no supervision at all, so if the process ever crashes it just stays down. Edit `watchdog/watchdog-config.json`'s `appDir` to point at `C:\Program Files\iisnode\www\clouddb\dist` (or the app root — see the watchdog's own docs for how `appDir`/`appEntry` relate), and make sure `isExe` is `false` or omitted.
 
-Copy `web.config` into the root `clouddb` folder if it isn't already there (it ships as part of `Deployables/NodeJS/`, or comes from the repo root if building from source).
-
-Make a blank `.bat` file to start the application. Save it somewhere **not** in Program Files:
-
-```
-@echo off
-cd /d "C:\Program Files\iisnode\www\clouddb\dist"
-node main.js
-pause
-```
-
-Double-click the bat file and the application will start running.
-
-**Optional but recommended — the watchdog.** A `watchdog\` folder ships alongside the app and can supervise the Node.js process, automatically restarting it if it crashes. Open `watchdog\watchdog-config.json` and set `appDir` to your deployment's actual `dist` path (e.g. `C:\\Program Files\\iisnode\\www\\clouddb\\dist`). Then launch via the watchdog instead of the plain bat file:
+Make a blank bat file so you can start the app under the watchdog, stick in the following and save it somewhere NOT in Program Files to execute:
 
 ```
 @echo off
@@ -100,51 +89,38 @@ node watchdog.js
 pause
 ```
 
-Note: closing the watchdog's console window is **not** the same as a clean stop — the watchdog may interpret it as a crash and auto-relaunch the app before you can act. If you need to intentionally stop the app without it restarting, close the watchdog process itself first.
+Double click the bat and the watchdog will launch the app and automatically relaunch it if it ever crashes.
+
+**Note:** closing the bat's console window is not the same as a clean stop — the watchdog may treat that as a crash and try to relaunch the child before you can act. Stop the watchdog process itself first if you need an intentional shutdown.
 
 ## Testing
 
-Install the mod onto your server with the GameUserSettings.ini information matching your `config.json`'s port and cluster credentials. Start the server and watch the terminal window — it should find the API at the configured address and connect. Place a few dedicated storage boxes in-world and load the same resource item into both. If the connection to the database is working you should see the total amount replicate across them. You can validate the communication by looking at the API terminal window for the resource transaction log, and in the database table for the resource entry. If nothing looks out of place, enjoy your shiny new network-connected dedis :)
+Install the mod onto your server with the GUS information matching the `ClusterId`/`Secret` you set (or registered via `/auth/register`) in `config.json`. Start the server and watch the terminal window, it should find the server at the localhost address and connect. Plop down a few dedis in world and load the same resource item in both. If it has a connection to the database you should see the total amount replicate across them both. You can validate the communication by looking at the api server window for the resource transaction log and in the database table for the resource entry. If there's nothing askew...enjoy your shiny new network connected dedis :)
 
 ---
 
 ## Should you ever need to recompile the app for whatever reason...
 
-Only needed if you're building from source rather than using the precompiled `Deployables/NodeJS/` folder — for example, if you've made code changes of your own.
+Since IISNode cannot run typescript it needs to be compiled into .js in order for IISNode to pick it up. Before you can do that, Node.JS needs to be installed — <https://nodejs.org/en/download> — matching the version noted in Prerequisites above. With that out of the way, extract the source files excluding the "dist" folder someplace that isn't in program files again.
 
-Since IISNode cannot run TypeScript, it needs to be compiled into `.js` first. Node.js itself needs to be installed on whichever machine does the building: https://nodejs.org/en/download
-
-Extract the source files (the full repo, `src\`, `prisma\`, `package.json`, etc.) somewhere outside Program Files. Open an administrative command prompt there and run:
+Open a command prompt and `cd` into wherever you extracted the source to, then run:
 
 ```
 npm install
-npm run prisma:generate
 npm run build
+npm run prisma:generate
 ```
 
-`npm run prisma:generate` generates **both** Prisma clients this project needs (`generated\mysql-client` for MariaDB/MySQL and `generated\sqlite-client` for the SQLite path) from the two schema files already committed in `prisma\`. `npm run build` compiles the TypeScript into `dist\`.
+`npm install` pulls in everything the project needs, including `@nestjs/schedule` and the Prisma driver adapters (`@prisma/adapter-mariadb`, `@prisma/adapter-libsql`, `@libsql/client`) — nothing extra to install by hand. `npm run prisma:generate` generates **both** the MySQL and SQLite Prisma clients regardless of which one you actually run. Neither step needs a `.env` file or `DATABASE_URL` — this project doesn't use either.
 
-Once built, you'll need to bring these to your `clouddb` deployment folder:
-- `dist\` (the compiled app)
-- `generated\` (the Prisma client output — required at runtime, the app will fail on its first database call without it)
-- `config.json` (create fresh, or reuse your existing one — see **Configuration** above)
-- `web.config`
-- `watchdog\` (optional, if using it)
-- `package.json` and `package-lock.json`, followed by `npm install` run inside `clouddb` itself to pull in runtime dependencies
+Your compiled output will be in `dist/` — copy its contents into your `clouddb\dist` folder in the IISNode directory, replacing what's there.
 
-Copy these in deliberately, file by file or folder by folder — **do not** copy the whole extracted source tree over the top of your `clouddb` deployment folder, since that risks pulling in test-only settings or overwriting your live `config.json`.
+It should go without saying that if you had the application open, you should close it (or stop the watchdog) before copying new files into the node's folder.....
 
-It should go without saying that if you had the application running, close it before copying new files into the folder.
+Open an administrative command prompt and type `iisreset /restart`, this will restart the IIS service and get it all reloaded again for good measure.
 
-Open an administrative command prompt and run `iisreset /restart` to restart the IIS service, then relaunch the app via your bat file or watchdog as before.
+Then just double click your bat file again to relaunch the app under the watchdog.
 
-## Recovering a lost or new character
+## An alternative to IISNode entirely
 
-If a player loses their character and needs their old storage relinked
-to a new one, `clouddb-remap-player` handles this regardless of how
-you're running the API — it connects directly to your database, not to
-the API process. See the [Recovering a Lost or New Character
-page](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Recovering%E2%80%90a%E2%80%90Lost%E2%80%90or%E2%80%90New%E2%80%90Character) for full usage. It ships as
-both a Windows executable and a native Linux binary, so if your API runs
-on Linux/Unix or in a container, you can run the Linux binary directly on
-that same host.
+If you'd rather not deal with IISNode's crash-recovery behavior under a long-lived WebSocket connection at all, this project also ships a packaged standalone Windows executable (no Node.js install required on the host) — see the [Standalone Exe Deployment (Cluster Operator / MySQL)](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Standalone-Exe-Deployment-Cluster-Operator-MySQL) page. This is what this project's own production cluster currently runs.
