@@ -273,14 +273,3 @@ engine-level issue, mitigated the same way on every deployment target
 (an atomic deduction gate), not something specific to this packaging.
 - **Manual schema application required on a fresh database** — same as
 any MySQL/MariaDB deployment of this project; there's no auto-apply.
-
-## Building it yourself
-
-Build-from-source instructions for this packaging target aren't publicly
-available at this time — the tree that actually builds this exe
-(SEA bundling, esbuild config, `postject` injection) is a separate,
-currently-private repo from this project's main source. **Pre-built
-releases are the current supported path** for this target; grab the
-latest one from this repo's Releases page rather than trying to build it
-yourself. This may change in the future — check back here if that
-happens.
