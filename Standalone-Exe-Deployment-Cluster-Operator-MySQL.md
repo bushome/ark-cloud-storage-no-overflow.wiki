@@ -1,16 +1,17 @@
 ```
  /$$      /$$            /$$$$$$   /$$$$$$  /$$             /$$$$$$$$ /$$   /$$ /$$$$$$$$
 | $$$    /$$$           /$$__  $$ /$$__  $$| $$            | $$_____/| $$  / $$| $$_____/
-| $$$$  /$$$$ /$$   /$$| $$  \__/| $$  \ $$| $$            | $$      |  $$/ $$/| $$      
-| $$ $$/$$ $$| $$  | $$|  $$$$$$ | $$  | $$| $$            | $$$$$    \  $$$$/ | $$$$$   
-| $$  $$$| $$| $$  | $$ \____  $$| $$  | $$| $$            | $$__/     >$$  $$ | $$__/   
-| $$\  $ | $$| $$  | $$ /$$  \ $$| $$/$$ $$| $$            | $$       /$$/\  $$| $$      
+| $$$$  /$$$$ /$$   /$$| $$  \__/| $$  \ $$| $$            | $$      |  $$/ $$/| $$  
+| $$ $$/$$ $$| $$  | $$|  $$$$$$ | $$  | $$| $$            | $$$$$    \  $$$$/ | $$$$$  
+| $$  $$$| $$| $$  | $$ \____  $$| $$  | $$| $$            | $$__/     >$$  $$ | $$__/  
+| $$\  $ | $$| $$  | $$ /$$  \ $$| $$/$$ $$| $$            | $$       /$$/\  $$| $$  
 | $$ \/  | $$|  $$$$$$$|  $$$$$$/|  $$$$$$/| $$$$$$$$      | $$$$$$$$| $$  \ $$| $$$$$$$$
 |__/     |__/ \____  $$ \______/  \____ $$$|________/      |________/|__/  |__/|________/
-              /$$  | $$                \__/                                              
-             |  $$$$$$/                                                                  
-              \______/                                                                   
+              /$$  | $$                \__/  
+             |  $$$$$$/  
+              \______/  
 ```
+
 This page covers the single-file Windows executable build for cluster
 operators — a packaged version of this API using Node's built-in Single
 Executable Applications (SEA) feature, aimed at operators who'd rather not
@@ -39,30 +40,24 @@ how most ARK server plugins are configured.
 
 **Not for solo/single-player use** — this target requires an external
 MySQL/MariaDB database. If you're running single-player or don't want to
-stand up a database, see the [Go-Launcher (Solo Player, SQLite)
-page](Standalone-Exe-Deployment-Solo-Player-SQLite) instead.
+stand up a database, see the [Go-Launcher (Solo Player, SQLite) page](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Standalone-Exe-Deployment-Solo-Player-SQLite) instead.
 
 ## What you get
 
 - `cloudstorageapi.exe` — the packaged NestJS app (no Node.js install
-  required to run it)
+required to run it)
 - `watchdog.exe` — a standalone supervisor that relaunches the app exe if
-  it crashes, with exponential backoff
+it crashes, with exponential backoff
 - A `config.json` you edit yourself with your MySQL connection details and
-  bootstrap cluster credentials
-- `clouddb-remap-player.exe` — a separate, standalone tool for relinking
-  a player's stored resources to a new PlayerId after a lost/replaced
-  character; see [Recovering a Lost or New
-  Character](Recovering-a-Lost-or-New-Character) for full usage
+bootstrap cluster credentials
 
 ## Prerequisites
 
 - Windows (this target is Windows-only — SEA packaging and the bundled
-  watchdog are both native Windows binaries)
+watchdog are both native Windows binaries)
 - An already-provisioned MySQL/MariaDB database, with this project's
-  schema applied via `migration.sql` (same manual step required for every
-  MySQL/MariaDB deployment of this project — there's no `migrate dev`
-  auto-apply, by design)
+schema applied via `migration.sql` (same manual step required for every
+MySQL/MariaDB deployment of this project — there's no `migrate dev` auto-apply, by design)
 
 ## Installation
 
@@ -83,125 +78,126 @@ that's a separate distribution.
 Edit `config.json` alongside the exe:
 
 1. **Leave `"UseMySQL": true`.** Do not set this to `false` in this
-   build — it will not boot on SQLite; that code path isn't supported by
-   this package.
+build — it will not boot on SQLite; that code path isn't supported by
+this package.
 
 2. **Enter your MySQL/MariaDB credentials:**
-   ```json
-   "MySQL": {
-     "Host": "",
-     "Port": 3306,
-     "User": "",
-     "Password": "",
-     "Database": "",
-     "ConnectionLimit": 50
-   }
-   ```
+
+  
+
+```
+"MySQL": {
+  "Host": "",
+  "Port": 3306,
+  "User": "",
+  "Password": "",
+  "Database": "",
+  "ConnectionLimit": 50
+}
+```
 
 3. **Leave the `SQLite` block exactly as shipped.** It's not used by this
-   build, but the app validates it on every boot regardless, so it must
-   stay present:
-   ```json
-   "SQLite": {
-     "File": "./data/cloudstorage.db"
-   }
-   ```
+build, but the app validates it on every boot regardless, so it must
+stay present:
+
+  
+
+```
+"SQLite": {
+  "File": "./data/cloudstorage.db"
+}
+```
 
 4. **Leave the default port assignment as-is** unless something else is
-   already using that port on your machine:
-   ```json
-   "Server": {
-     "Port": 3005
-   }
-   ```
+already using that port on your machine:
 
-5. **Set your cluster credentials.** Leave `AllowClusterRegistration:
-   false` for normal use — only enable it temporarily if you specifically
-   need clusters to self-register without adding them here by hand:
-   ```json
-   "Auth": {
-     "AllowClusterRegistration": false,
-     "RegisterClusters": [
-       { "ClusterId": "your-cluster-id", "Secret": "a-random-secret-key-not-your-admin-password" }
-     ]
-   }
-   ```
+  
+
+```
+"Server": {
+  "Port": 3000
+}
+```
+
+5. **Set your cluster credentials.** Leave `AllowClusterRegistration: false` for normal use — only enable it temporarily if you specifically
+need clusters to self-register without adding them here by hand:
+
+  
+
+```
+"Auth": {
+  "AllowClusterRegistration": false,
+  "RegisterClusters": [
+    { "ClusterId": "your-cluster-id", "Secret": "a-random-secret-key-not-your-admin-password" }
+  ]
+}
+```
 
 6. **Leave the batch window at its default (100ms)** unless you have a
-   specific latency reason to change it:
-   ```json
-   "Inventory": {
-     "BatchWindowMs": 100
-   }
-   ```
-   This setting only tunes response staleness for ARK's own engine-level
-   duplication race (multiple crafting stations pulling from the same
-   storage box simultaneously) — it does **not** eliminate that race by
-   itself. The real protection is this API's own atomic deduction check,
-   which holds overage at zero regardless of this setting. Raising it
-   trades responsiveness (crafting stations may stall or flicker above
-   ~250ms) for a slightly wider staleness margin; it doesn't need to be
-   raised to prevent duplication. As of ARK v93.15, testing has shown the
-   underlying engine race actually got *wider*, not smaller — leave this
-   at default unless you have a specific reason not to.
+specific latency reason to change it:
+
+  
+
+```
+"Inventory": {
+  "BatchWindowMs": 100
+}
+```
+
+    This setting only tunes response staleness for ARK's own engine-level
+duplication race (multiple crafting stations pulling from the same
+storage box simultaneously) — it does **not** eliminate that race by
+itself. The real protection is this API's own atomic deduction check,
+which holds overage at zero regardless of this setting. Raising it
+trades responsiveness (crafting stations may stall or flicker above
+~250ms) for a slightly wider staleness margin; it doesn't need to be
+raised to prevent duplication. As of ARK v93.15, testing has shown the
+underlying engine race actually got *wider*, not smaller — leave this
+at default unless you have a specific reason not to.
 
 7. **Audit log settings.** In MySQL/MariaDB mode, every deduction request
-   is logged, primarily useful for restoring resources lost to a
-   withdrawal that never reached its destination. It's also part of the
-   dupe-detection system, which only flags sustained withdrawal rates
-   exceeding what even the fastest crafting station could produce
-   (accounting for crafting skill and ClockFace multipliers) — the
-   Discord webhook fires only on that narrow condition, not on ordinary
-   multi-station play:
-   ```json
-   "AuditLog": {
-     "RetentionDays": 3,
-     "DiscordWebhook": ""
-   }
-   ```
+is logged, primarily useful for restoring resources lost to a
+withdrawal that never reached its destination. It's also part of the
+dupe-detection system, which only flags sustained withdrawal rates
+exceeding what even the fastest crafting station could produce
+(accounting for crafting skill and ClockFace multipliers) — the
+Discord webhook fires only on that narrow condition, not on ordinary
+multi-station play:
+
+  
+
+```
+"AuditLog": {
+  "RetentionDays": 3,
+  "DiscordWebhook": ""
+}
+```
 
 8. **Verbose logging**, if you need extra console detail for debugging:
-   ```json
-   "Logging": {
-     "Verbose": false
-   }
-   ```
+
+  
+
+```
+"Logging": {
+  "Verbose": false
+}
+```
 
 9. **Enter the same block into every server's `GameUserSettings.ini`** in
-   the cluster — identical across all of them:
-   ```
-   [CloudStorage]
-   ID=your-cluster-id
-   Secret="a-random-secret-key-not-your-admin-password"
-   URL="ws://127.0.0.1:3005"
-   ```
-   Use `127.0.0.1` for localhost, or the hosting machine's IP if it's
-   running elsewhere. The port must match `Server.Port` above (`3005` by
-   default).
+the cluster — identical across all of them:
 
-10. **Check `watchdog-config.json`'s `appDir` field matches wherever you
-    actually placed this folder.** It ships set to:
-    ```json
-    "appDir": "C:\\Cloud-Storage-MySQL-MariaDB"
-    ```
-    which matches the folder name as it comes inside the zip — so if you
-    extract it directly to `C:\` and don't rename the folder, this
-    already matches and needs no changes. **But if you place it
-    anywhere else, or rename the folder** (per the Installation section
-    above, which deliberately doesn't require any specific location),
-    you need to update this to match exactly where it actually lives.
-    For example, if you placed it at `D:\CloudStorage` instead:
-    ```json
-    "appDir": "D:\\CloudStorage"
-    ```
-    Note the doubled backslashes — this is a JSON file, and a single
-    backslash would be interpreted as an escape character. Get this
-    wrong and `watchdog.exe` will crash-loop with an `ENOENT` error
-    trying to launch an exe that isn't where it expects — a real,
-    previously-documented failure mode for this project (see the main
-    project docs' esbuild SEA Bundling Target section for the original
-    instance of this exact bug).
+  
 
+```
+[CloudStorage]
+ID=your-cluster-id
+Secret="a-random-secret-key-not-your-admin-password"
+URL="ws://127.0.0.1:3000"
+```
+
+    Use `127.0.0.1` for localhost, or the hosting machine's IP if it's
+running elsewhere. The port must match `Server.Port` above (`3000` by
+default).
 
 ## Running
 
@@ -217,10 +213,8 @@ button.
 
 ## Config.json path resolution — how it works inside the exe
 
-Node's SEA feature doesn't have a `dist/`-equivalent layer the way plain
-`node dist/main.js` does — the exe sits directly at the deployment root,
-with `config.json` expected alongside it. This is resolved via
-`process.execPath`'s directory, not `process.cwd()`, so **the exe finds
+Node's SEA feature doesn't have a `dist/`-equivalent layer the way plain `node dist/main.js` does — the exe sits directly at the deployment root,
+with `config.json` expected alongside it. This is resolved via `process.execPath`'s directory, not `process.cwd()`, so **the exe finds
 its config correctly regardless of which folder you launch it from** —
 confirmed by testing a launch from a completely unrelated working
 directory. In practice this only matters if you ever run the exe manually
@@ -234,19 +228,17 @@ old character's `PlayerId` no longer matches the new one — and since
 storage is tied to `PlayerId`, their previously stored resources become
 unreachable under the new character.
 
-`clouddb-remap-player.exe` (a separate, standalone tool — not part of
-`cloudstorageapi.exe`) fixes this, and supports MySQL/MariaDB clusters as
+`clouddb-remap-player.exe` (a separate, standalone tool — not part of `cloudstorageapi.exe`) fixes this, and supports MySQL/MariaDB clusters as
 well as the solo-player SQLite target:
 
 1. Run it and choose MySQL/MariaDB when it asks which database you're
-   using (or pass `-mysql` on the command line to skip that prompt).
+using (or pass `-mysql` on the command line to skip that prompt).
 2. Enter your database connection details when prompted — host, port,
-   user, password, database name.
+user, password, database name.
 3. It lists the `PlayerId`s it already has stored data for (with row
-   counts), so the affected player can be identified without needing to
-   already have their old ID written down.
-4. Get the player's new `PlayerId` in-game via the `showmyadminmanager`
-   console command — it's listed next to their character name.
+counts), so the affected player can be identified without needing to
+already have their old ID written down.
+4. Get the player's new `PlayerId` in-game via the `showmyadminmanager` console command — it's listed next to their character name.
 5. Provide both IDs to relink the old resources to the new character.
 
 Once relinked, the resources become available again the next time that
@@ -270,21 +262,55 @@ it.
 ## Known limitations
 
 - **No SQLite support in this build.** The SQLite configuration block
-  exists in `config.json` only because it's required scaffolding the app
-  validates on every boot — it's inert under this target. If you want
-  SQLite, use the
-  [Go-Launcher target](Standalone Exe Deployment Solo Player SQLite)
-  instead.
+exists in `config.json` only because it's required scaffolding the app
+validates on every boot — it's inert under this target. If you want
+SQLite, use the
+[Go-Launcher target](Standalone Exe Deployment Solo Player SQLite)
+instead.
 - **Duplication race condition** — see the batch-window note in Setup
-  above for the full explanation. Short version: this is a known ARK
-  engine-level issue, mitigated the same way on every deployment target
-  (an atomic deduction gate), not something specific to this packaging.
+above for the full explanation. Short version: this is a known ARK
+engine-level issue, mitigated the same way on every deployment target
+(an atomic deduction gate), not something specific to this packaging.
 - **Manual schema application required on a fresh database** — same as
-  any MySQL/MariaDB deployment of this project; there's no auto-apply.
+any MySQL/MariaDB deployment of this project; there's no auto-apply.
 
 ## Building it yourself
 
-Build-from-source instructions for this packaging (esbuild bundling, SEA
-config, `postject` injection) aren't publicly available at this time.
-Pre-built releases under this repo's Releases are the current supported
-way to get this exe. This may change in the future.
+Build-from-source instructions for this packaging target aren't publicly
+available at this time — the tree that actually builds this exe
+(SEA bundling, esbuild config, `postject` injection) is a separate,
+currently-private repo from this project's main source. **Pre-built
+releases are the current supported path** for this target; grab the
+latest one from this repo's Releases page rather than trying to build it
+yourself. This may change in the future — check back here if that
+happens.
+
+## Wiki pages Pages 7
+
+-  
+
+[Home](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki)
+
+-  
+
+[Docker Deployment](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Docker-Deployment)
+
+-  
+
+[Linux Unix Deployment (no IISNode, no Docker)](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Linux-Unix-Deployment-(no-IISNode,-no-Docker))
+
+-  
+
+[Native Deployment on Windows 11 via Internet Information Services and IISNode Module](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Native-Deployment-on-Windows-11-via-Internet-Information-Services-and-IISNode-Module)
+
+-  
+
+[Recovering‐a‐Lost‐or‐New‐Character](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Recovering%E2%80%90a%E2%80%90Lost%E2%80%90or%E2%80%90New%E2%80%90Character)
+
+-  
+
+[Standalone Exe Deployment Cluster Operator MySQL](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Standalone-Exe-Deployment-Cluster-Operator-MySQL)
+
+-  
+
+[Standalone Exe Deployment Solo Player SQLite](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Standalone-Exe-Deployment-Solo-Player-SQLite)
