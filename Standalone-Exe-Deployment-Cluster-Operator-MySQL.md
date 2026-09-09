@@ -284,33 +284,3 @@ releases are the current supported path** for this target; grab the
 latest one from this repo's Releases page rather than trying to build it
 yourself. This may change in the future — check back here if that
 happens.
-
-## Wiki pages Pages 7
-
--  
-
-[Home](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki)
-
--  
-
-[Docker Deployment](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Docker-Deployment)
-
--  
-
-[Linux Unix Deployment (no IISNode, no Docker)](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Linux-Unix-Deployment-(no-IISNode,-no-Docker))
-
--  
-
-[Native Deployment on Windows 11 via Internet Information Services and IISNode Module](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Native-Deployment-on-Windows-11-via-Internet-Information-Services-and-IISNode-Module)
-
--  
-
-[Recovering‐a‐Lost‐or‐New‐Character](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Recovering%E2%80%90a%E2%80%90Lost%E2%80%90or%E2%80%90New%E2%80%90Character)
-
--  
-
-[Standalone Exe Deployment Cluster Operator MySQL](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Standalone-Exe-Deployment-Cluster-Operator-MySQL)
-
--  
-
-[Standalone Exe Deployment Solo Player SQLite](https://github.com/bushome/ark-cloud-storage-no-overflow/wiki/Standalone-Exe-Deployment-Solo-Player-SQLite)
