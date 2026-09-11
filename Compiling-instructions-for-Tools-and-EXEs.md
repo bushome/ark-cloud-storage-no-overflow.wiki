@@ -14,9 +14,9 @@ clouddbGO and clouddbSEA have their /prisma, /scripts, and /src files all symlin
 
 You will find the build instructions and source files in their respective repositories below
 
-[Standalone MySQL/MariaDB ExE](https://github.com/bushome/clouddbSEA)
+[Standalone MySQL/MariaDB ExE - clouddbSEA ](https://github.com/bushome/clouddbSEA)
 
-[Cloud DB Remap Player Tool](https://github.com/bushome/clouddbRemapPlayer)
+[Cloud DB Remap Player Tool - clouddbRemapPlayer](https://github.com/bushome/clouddbRemapPlayer)
 
 
 
