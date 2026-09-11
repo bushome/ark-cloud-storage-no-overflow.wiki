@@ -12,6 +12,14 @@ ARK CLOUD DEDICATED STORAGE API - No OverFlow
 
 clouddbGO and clouddbSEA have their /prisma, /scripts, and /src files all symlinked back to the parent source file folders in ark-cloud-storage-no-overflow. clouddbGoLauncher and clouddbRemapPlayer are their own separate thing and have no symlinking in them. 
 
+You will find the build instructions and source files in their respective repositories below
+
+[Cloud DB Remap Player Tool](https://github.com/bushome/clouddbRemapPlayer)
+
+
+
+
+
 
 
 
