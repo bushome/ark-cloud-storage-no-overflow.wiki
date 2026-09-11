@@ -14,6 +14,8 @@ clouddbGO and clouddbSEA have their /prisma, /scripts, and /src files all symlin
 
 You will find the build instructions and source files in their respective repositories below
 
+[Staging Repo for the GoLauncher](https://github.com/bushome/clouddbGO)
+
 [Standalone SQLite GoLauncher - clouddbGoLauncher](https://github.com/bushome/clouddbGoLauncher)
 
 [Standalone MySQL/MariaDB ExE - clouddbSEA ](https://github.com/bushome/clouddbSEA)
